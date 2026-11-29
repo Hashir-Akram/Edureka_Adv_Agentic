@@ -1,0 +1,235 @@
+{
+  "name": "My First n8n Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "e155c113-7c00-4519-ac5e-c1d792588dd2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1iIg0ozCSrvjjWyAX77Cw3ZE8im2khaU9Ghx_aTaLRTs/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1624278263,
+          "mode": "list",
+          "cachedResultName": "Employee_Training",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iIg0ozCSrvjjWyAX77Cw3ZE8im2khaU9Ghx_aTaLRTs/edit#gid=1624278263"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        16
+      ],
+      "id": "5ac6bce1-302a-44c8-8eb0-51ebffd10c99",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N8rtTjoNK1su0ZGy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "956dd595-acc9-4db1-8b37-f9a9813edbb1",
+              "name": "Employee Name",
+              "value": "={{   $json[\"Name\"]  }}",
+              "type": "string"
+            },
+            {
+              "id": "42ebd88d-42b9-404a-9856-d9484dda387e",
+              "name": "Department",
+              "value": "={{   $json[\"Department\"]  }}",
+              "type": "string"
+            },
+            {
+              "id": "e868b15b-dd66-4bae-a184-04e968c0711a",
+              "name": "Course Name",
+              "value": "={{   $json[\"Course\"]  }}",
+              "type": "string"
+            },
+            {
+              "id": "493f5adf-cf97-444e-a020-419fa73c5f7d",
+              "name": "Score",
+              "value": "={{   $json[\"Score\"]  }}",
+              "type": "string"
+            },
+            {
+              "id": "4494eb84-2daf-49dd-be0a-3f2dad67a050",
+              "name": "Traning Status",
+              "value": "={{   $json[\"Status\"]  }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        544,
+        16
+      ],
+      "id": "e0dfa6fe-e249-49fe-be01-bd77cc3da2ce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "Tranig_Report.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        16
+      ],
+      "id": "4d60e720-7251-4cb9-854e-ef40726cdb28",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "hashirakram197@gmail.com",
+        "subject": "Employee Training Report – November 2026",
+        "message": "Hello,\n\nPlease find attached the Employee Training Report generated automatically using n8n.\n\nThe report contains the employee training details, including employee name, department, course, score, and training status.\n\nPlease review the attached CSV file.\n\nRegards,\nAutomated Reporting System",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        16
+      ],
+      "id": "7756a51c-ec69-4510-8b72-7e1d015e79a7",
+      "name": "Send a message",
+      "webhookId": "3b45e041-d9ae-46e5-af10-1cefc1a41150",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9lwFyyy8fNXM4Ac4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        208
+      ],
+      "id": "05fdab6d-a2a8-41f4-bb80-1c1a899c19a6",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d7099c3b-aa6e-4c24-ad74-76fc6de4fe98",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6be37824cbfb08f12b0b1240d3de79a936b36710e69ef2924368513d548b3ff"
+  },
+  "nodeGroups": [],
+  "id": "mkbxQJEEK6gmNTc8",
+  "tags": []
+}
